@@ -5,6 +5,7 @@ import { CategoryPieChart } from './CategoryPieChart';
 import { DailyTrendChart } from './DailyTrendChart';
 import { PaymentMethodChart } from './PaymentMethodChart';
 import { TopCategoriesChart } from './TopCategoriesChart';
+import { AIInsights } from './AIInsights';
 import { mockPayments, getTotalSpending, getAverageSpending } from '@/data/mockData';
 
 export function Dashboard() {
@@ -19,6 +20,9 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
+      {/* AI Insights */}
+      <AIInsights />
+
       {/* Stats Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
