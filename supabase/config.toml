@@ -1,0 +1,4 @@
+project_id = "qrpiwbxxrbhtbllqdcpp"
+
+[functions.spending-insights]
+verify_jwt = false
