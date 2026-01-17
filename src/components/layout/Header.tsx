@@ -1,10 +1,15 @@
-import { Bell, Search } from 'lucide-react';
+import { Bell, Search, LogOut } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { mockUser } from '@/data/mockData';
+import { useAuth } from '@/hooks/useAuth';
 
 export function Header() {
+  const { user, signOut } = useAuth();
+  
+  const displayName = user?.user_metadata?.name || user?.email?.split('@')[0] || 'User';
+  const initials = displayName.split(' ').map((n: string) => n[0]).join('').toUpperCase().slice(0, 2);
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/80">
       <div className="container flex h-16 items-center justify-between px-4 md:px-6">
@@ -32,15 +37,17 @@ export function Header() {
           
           <div className="flex items-center gap-3 pl-3 border-l border-border">
             <div className="hidden sm:block text-right">
-              <p className="text-sm font-medium text-foreground">{mockUser.name}</p>
-              <p className="text-xs text-muted-foreground">{mockUser.email}</p>
+              <p className="text-sm font-medium text-foreground">{displayName}</p>
+              <p className="text-xs text-muted-foreground">{user?.email}</p>
             </div>
             <Avatar className="h-9 w-9 border-2 border-accent/20">
-              <AvatarImage src={mockUser.avatar} alt={mockUser.name} />
               <AvatarFallback className="bg-accent text-accent-foreground font-medium">
-                {mockUser.name.split(' ').map(n => n[0]).join('')}
+                {initials}
               </AvatarFallback>
             </Avatar>
+            <Button variant="ghost" size="icon" onClick={signOut} title="Sign out">
+              <LogOut className="h-4 w-4 text-muted-foreground" />
+            </Button>
           </div>
         </div>
       </div>
