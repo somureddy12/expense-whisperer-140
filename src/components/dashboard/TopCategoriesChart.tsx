@@ -1,8 +1,11 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
-import { getCategorySpending, mockPayments } from '@/data/mockData';
 
-export function TopCategoriesChart() {
-  const data = getCategorySpending(mockPayments).slice(0, 5);
+interface TopCategoriesChartProps {
+  data: { category: string; amount: number; color: string }[];
+}
+
+export function TopCategoriesChart({ data }: TopCategoriesChartProps) {
+  const displayData = data.slice(0, 5);
   
   const COLORS = [
     'hsl(var(--chart-1))',
@@ -29,7 +32,7 @@ export function TopCategoriesChart() {
       <div className="h-[280px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart 
-            data={data} 
+            data={displayData} 
             layout="vertical"
             margin={{ top: 10, right: 10, left: 0, bottom: 0 }}
           >
@@ -71,8 +74,8 @@ export function TopCategoriesChart() {
               radius={[0, 6, 6, 0]}
               maxBarSize={30}
             >
-              {data.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              {displayData.map((_, index) => (
+                <Cell key={`cell-${index}`} fill={displayData[index].color || COLORS[index % COLORS.length]} />
               ))}
             </Bar>
           </BarChart>

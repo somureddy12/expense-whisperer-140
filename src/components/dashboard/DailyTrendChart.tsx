@@ -1,9 +1,10 @@
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Area, AreaChart } from 'recharts';
-import { getDailySpending, mockPayments } from '@/data/mockData';
 
-export function DailyTrendChart() {
-  const data = getDailySpending(mockPayments);
+interface DailyTrendChartProps {
+  data: { date: string; amount: number }[];
+}
 
+export function DailyTrendChart({ data }: DailyTrendChartProps) {
   const formatCurrency = (value: number) => {
     if (value >= 1000) {
       return `₹${(value / 1000).toFixed(1)}k`;

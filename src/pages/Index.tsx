@@ -6,6 +6,7 @@ import { Dashboard } from '@/components/dashboard/Dashboard';
 import { Payments } from '@/components/payments/Payments';
 import { Profile } from '@/components/profile/Profile';
 import { useAuth } from '@/hooks/useAuth';
+import { FloatingPayButton } from '@/components/FloatingPayButton';
 
 const Index = () => {
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -49,6 +50,8 @@ const Index = () => {
       <main className="container px-4 py-6 md:px-6 md:py-8">
         {renderContent()}
       </main>
+      
+      <FloatingPayButton />
     </div>
   );
 };

@@ -1,6 +1,9 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
-import { getPaymentMethodDistribution, mockPayments } from '@/data/mockData';
 import { CreditCard, Smartphone, Wallet, Banknote } from 'lucide-react';
+
+interface PaymentMethodChartProps {
+  data: { method: string; amount: number; color: string }[];
+}
 
 const methodIcons: Record<string, React.ComponentType<{ className?: string }>> = {
   'UPI': Smartphone,
@@ -9,8 +12,7 @@ const methodIcons: Record<string, React.ComponentType<{ className?: string }>> =
   'Wallet': Wallet,
 };
 
-export function PaymentMethodChart() {
-  const data = getPaymentMethodDistribution(mockPayments);
+export function PaymentMethodChart({ data }: PaymentMethodChartProps) {
   const total = data.reduce((sum, item) => sum + item.amount, 0);
 
   const COLORS = [
@@ -42,7 +44,7 @@ export function PaymentMethodChart() {
                 nameKey="method"
               >
                 {data.map((_, index) => (
-                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                  <Cell key={`cell-${index}`} fill={data[index].color || COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
               <Tooltip
@@ -76,9 +78,9 @@ export function PaymentMethodChart() {
               <div key={item.method} className="flex items-center gap-3">
                 <div 
                   className="rounded-lg p-2"
-                  style={{ backgroundColor: `${COLORS[index]}20` }}
+                  style={{ backgroundColor: `${item.color || COLORS[index]}20` }}
                 >
-                  <Icon className="h-4 w-4" style={{ color: COLORS[index] }} />
+                  <Icon className="h-4 w-4" style={{ color: item.color || COLORS[index] }} />
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
@@ -90,7 +92,7 @@ export function PaymentMethodChart() {
                       className="h-full rounded-full transition-all duration-500"
                       style={{ 
                         width: `${percent}%`,
-                        backgroundColor: COLORS[index]
+                        backgroundColor: item.color || COLORS[index]
                       }}
                     />
                   </div>

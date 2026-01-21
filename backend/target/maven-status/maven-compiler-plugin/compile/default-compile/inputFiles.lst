@@ -1,0 +1,13 @@
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/service/UserService.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/dto/ExpenseDTO.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/dto/AuthRequest.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/dto/AuthResponse.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/entity/User.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/repository/UserRepository.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/controller/ExpenseController.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/entity/Expense.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/controller/AuthController.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/service/ExpenseService.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/ExpenseWhispererApplication.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/repository/ExpenseRepository.java
+/Users/somu/Desktop/expense-whisperer-140/backend/src/main/java/com/expense/config/DataInitializer.java

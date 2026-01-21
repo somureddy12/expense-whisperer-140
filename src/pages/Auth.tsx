@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
+import { useAuth } from '@/hooks/useAuth';
 import { Wallet, Mail, Lock, User } from 'lucide-react';
 
 const Auth = () => {
@@ -16,23 +17,33 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { login, register } = useAuth();
+  const hasNavigated = useRef(false);
 
   useEffect(() => {
+    // Use a ref to prevent multiple navigation attempts
+    if (hasNavigated.current) return;
+
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       (event, session) => {
-        if (session) {
-          navigate('/');
+        // Only navigate if we have a session and haven't navigated yet
+        if (session && !hasNavigated.current) {
+          hasNavigated.current = true;
+          navigate('/', { replace: true });
         }
       }
     );
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) {
-        navigate('/');
+      if (session && !hasNavigated.current) {
+        hasNavigated.current = true;
+        navigate('/', { replace: true });
       }
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      subscription.unsubscribe();
+    };
   }, [navigate]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -41,13 +52,47 @@ const Auth = () => {
 
     try {
       if (isLogin) {
+        // First try local demo user login (for admin, alex, demo users)
+        const demoUserLogin = await login(email.split('@')[0], password);
+        
+        if (demoUserLogin.success) {
+          toast({ title: 'Welcome back!', description: demoUserLogin.message });
+          navigate('/', { replace: true });
+          return;
+        }
+        
+        // If demo login failed, try Supabase authentication
         const { error } = await supabase.auth.signInWithPassword({
           email,
           password,
         });
-        if (error) throw error;
+        
+        if (error) {
+          // If Supabase also fails, show the demo user error message
+          if (error.message.includes('Invalid') || error.message.includes('credentials')) {
+            toast({
+              title: 'Login Failed',
+              description: 'Invalid email or password. Try demo@expense.com / demo123',
+              variant: 'destructive'
+            });
+            return;
+          }
+          throw error;
+        }
+        
         toast({ title: 'Welcome back!', description: 'Successfully logged in.' });
+        navigate('/', { replace: true });
       } else {
+        // Try local registration first
+        const registerResult = await register(name, password);
+        
+        if (registerResult.success) {
+          toast({ title: 'Account created!', description: registerResult.message });
+          navigate('/', { replace: true });
+          return;
+        }
+        
+        // If local registration failed (user exists), try Supabase
         const { error } = await supabase.auth.signUp({
           email,
           password,
@@ -56,7 +101,19 @@ const Auth = () => {
             data: { name }
           }
         });
-        if (error) throw error;
+        
+        if (error) {
+          if (error.message.includes('already')) {
+            toast({
+              title: 'Registration Failed',
+              description: 'An account with this email already exists.',
+              variant: 'destructive'
+            });
+            return;
+          }
+          throw error;
+        }
+        
         toast({ title: 'Account created!', description: 'You can now log in.' });
         setIsLogin(true);
       }

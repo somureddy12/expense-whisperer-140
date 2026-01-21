@@ -11,9 +11,10 @@ import { useToast } from '@/hooks/use-toast';
 
 interface PaymentFormProps {
   onAddPayment: (payment: Payment) => void;
+  isLoading?: boolean;
 }
 
-export function PaymentForm({ onAddPayment }: PaymentFormProps) {
+export function PaymentForm({ onAddPayment, isLoading }: PaymentFormProps) {
   const [open, setOpen] = useState(false);
   const { toast } = useToast();
   const [formData, setFormData] = useState({
@@ -145,11 +146,11 @@ export function PaymentForm({ onAddPayment }: PaymentFormProps) {
           </div>
 
           <div className="flex gap-3 pt-2">
-            <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)}>
+            <Button type="button" variant="outline" className="flex-1" onClick={() => setOpen(false)} disabled={isLoading}>
               Cancel
             </Button>
-            <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90">
-              Add Payment
+            <Button type="submit" className="flex-1 bg-accent text-accent-foreground hover:bg-accent/90" disabled={isLoading}>
+              {isLoading ? 'Adding...' : 'Add Payment'}
             </Button>
           </div>
         </form>

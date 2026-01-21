@@ -1,9 +1,10 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { getMonthlySpending, mockPayments } from '@/data/mockData';
 
-export function MonthlySpendingChart() {
-  const data = getMonthlySpending(mockPayments);
+interface MonthlySpendingChartProps {
+  data: { month: string; amount: number }[];
+}
 
+export function MonthlySpendingChart({ data }: MonthlySpendingChartProps) {
   const formatCurrency = (value: number) => {
     if (value >= 1000) {
       return `₹${(value / 1000).toFixed(1)}k`;

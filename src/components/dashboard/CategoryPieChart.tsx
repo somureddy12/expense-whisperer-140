@@ -1,8 +1,11 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Legend, Tooltip } from 'recharts';
-import { getCategorySpending, mockPayments } from '@/data/mockData';
 
-export function CategoryPieChart() {
-  const data = getCategorySpending(mockPayments).slice(0, 6);
+interface CategoryPieChartProps {
+  data: { category: string; amount: number; color: string }[];
+}
+
+export function CategoryPieChart({ data }: CategoryPieChartProps) {
+  const displayData = data.slice(0, 6);
   
   const COLORS = [
     'hsl(var(--chart-1))',
@@ -13,7 +16,7 @@ export function CategoryPieChart() {
     'hsl(var(--chart-6))',
   ];
 
-  const total = data.reduce((sum, item) => sum + item.amount, 0);
+  const total = displayData.reduce((sum, item) => sum + item.amount, 0);
 
   return (
     <div className="chart-container animate-slide-up" style={{ animationDelay: '200ms' }}>
@@ -26,7 +29,7 @@ export function CategoryPieChart() {
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={data}
+              data={displayData}
               cx="50%"
               cy="50%"
               innerRadius={60}
@@ -35,8 +38,8 @@ export function CategoryPieChart() {
               dataKey="amount"
               nameKey="category"
             >
-              {data.map((_, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+              {displayData.map((_, index) => (
+                <Cell key={`cell-${index}`} fill={displayData[index].color || COLORS[index % COLORS.length]} />
               ))}
             </Pie>
             <Tooltip

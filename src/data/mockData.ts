@@ -50,65 +50,203 @@ export const mockUser: User = {
   joinedDate: '2024-01-15',
 };
 
-// Generate mock payments for the last 6 months
+// Generate mock payments with consistent data for each month
 const generateMockPayments = (): Payment[] => {
   const payments: Payment[] = [];
   const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
   
-  const descriptions: Record<string, string[]> = {
-    'Food & Dining': ['Grocery shopping', 'Restaurant dinner', 'Coffee shop', 'Food delivery', 'Lunch at work'],
-    'Travel': ['Uber ride', 'Metro card recharge', 'Flight booking', 'Hotel stay', 'Fuel'],
-    'Rent': ['Monthly rent', 'Apartment deposit'],
-    'Shopping': ['Amazon order', 'Clothing purchase', 'Electronics', 'Home decor', 'Gifts'],
-    'Bills & Utilities': ['Electricity bill', 'Internet bill', 'Phone bill', 'Water bill', 'Gas bill'],
-    'Entertainment': ['Netflix subscription', 'Movie tickets', 'Concert tickets', 'Gaming subscription', 'Spotify'],
-    'Healthcare': ['Doctor visit', 'Pharmacy', 'Health insurance', 'Gym membership'],
-    'Education': ['Online course', 'Books', 'Certification exam'],
-    'Personal Care': ['Haircut', 'Spa treatment', 'Skincare products'],
-    'Other': ['Miscellaneous', 'ATM withdrawal', 'Bank charges'],
+  // Helper to format date as YYYY-MM-DD
+  const formatDate = (year: number, month: number, day: number) => {
+    return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
   };
 
-  for (let i = 0; i < 150; i++) {
-    const daysAgo = Math.floor(Math.random() * 180);
-    const date = new Date(now);
-    date.setDate(date.getDate() - daysAgo);
+  // Generate payments for the last 6 months
+  for (let monthOffset = 0; monthOffset < 6; monthOffset++) {
+    const targetMonth = (currentMonth - monthOffset + 12) % 12;
+    const targetYear = currentMonth - monthOffset >= 0 ? currentYear : currentYear - 1;
+    const daysInMonth = new Date(targetYear, targetMonth + 1, 0).getDate();
     
-    const category = categories[Math.floor(Math.random() * categories.length)];
-    const method = paymentMethods[Math.floor(Math.random() * paymentMethods.length)];
-    const descList = descriptions[category] || descriptions['Other'];
-    
-    let amount: number;
-    switch (category) {
-      case 'Rent':
-        amount = Math.floor(Math.random() * 5000) + 10000;
-        break;
-      case 'Bills & Utilities':
-        amount = Math.floor(Math.random() * 3000) + 500;
-        break;
-      case 'Travel':
-        amount = Math.floor(Math.random() * 5000) + 200;
-        break;
-      case 'Food & Dining':
-        amount = Math.floor(Math.random() * 1500) + 100;
-        break;
-      default:
-        amount = Math.floor(Math.random() * 2000) + 50;
-    }
+    // Rent - 1st of each month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 25000,
+      category: 'Rent',
+      paymentMethod: 'UPI',
+      description: 'Monthly apartment rent',
+      date: formatDate(targetYear, targetMonth, 1),
+    });
+
+    // Electricity bill - 5th of each month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 1800,
+      category: 'Bills & Utilities',
+      paymentMethod: 'UPI',
+      description: 'Monthly electricity bill',
+      date: formatDate(targetYear, targetMonth, 5),
+    });
+
+    // Internet bill - 10th of each month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 999,
+      category: 'Bills & Utilities',
+      paymentMethod: 'Card',
+      description: 'Internet subscription',
+      date: formatDate(targetYear, targetMonth, 10),
+    });
+
+    // Phone bill - 15th of each month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 599,
+      category: 'Bills & Utilities',
+      paymentMethod: 'UPI',
+      description: 'Mobile phone bill',
+      date: formatDate(targetYear, targetMonth, 15),
+    });
+
+    // Netflix - 20th of each month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 399,
+      category: 'Entertainment',
+      paymentMethod: 'UPI',
+      description: 'Netflix subscription',
+      date: formatDate(targetYear, targetMonth, 20),
+    });
+
+    // Grocery shopping - multiple times per month
+    const groceryDays = [3, 8, 12, 18, 23, 28];
+    groceryDays.forEach(day => {
+      if (day <= daysInMonth) {
+        payments.push({
+          id: `pay_${payments.length + 1}`,
+          amount: 2500 + (day * 50), // Vary slightly based on day
+          category: 'Food & Dining',
+          paymentMethod: 'UPI',
+          description: 'Grocery shopping',
+          date: formatDate(targetYear, targetMonth, day),
+        });
+      }
+    });
+
+    // Restaurant dinners - twice per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 1500,
+      category: 'Food & Dining',
+      paymentMethod: 'Card',
+      description: 'Weekend dinner date',
+      date: formatDate(targetYear, targetMonth, Math.min(7, daysInMonth)),
+    });
 
     payments.push({
-      id: `pay_${i + 1}`,
-      amount,
-      category,
-      paymentMethod: method,
-      description: descList[Math.floor(Math.random() * descList.length)],
-      date: date.toISOString().split('T')[0],
+      id: `pay_${payments.length + 1}`,
+      amount: 2000,
+      category: 'Food & Dining',
+      paymentMethod: 'Card',
+      description: 'Family dinner outing',
+      date: formatDate(targetYear, targetMonth, Math.min(21, daysInMonth)),
+    });
+
+    // Office lunch - 3 times per week (roughly 12 per month)
+    const lunchDays = [2, 4, 6, 9, 11, 13, 16, 18, 20, 23, 25, 27];
+    lunchDays.forEach(day => {
+      if (day <= daysInMonth) {
+        payments.push({
+          id: `pay_${payments.length + 1}`,
+          amount: 250,
+          category: 'Food & Dining',
+          paymentMethod: 'UPI',
+          description: 'Office lunch',
+          date: formatDate(targetYear, targetMonth, day),
+        });
+      }
+    });
+
+    // Uber/Metro - weekly
+    const travelDays = [6, 13, 20, 27];
+    travelDays.forEach(day => {
+      if (day <= daysInMonth) {
+        payments.push({
+          id: `pay_${payments.length + 1}`,
+          amount: 450,
+          category: 'Travel',
+          paymentMethod: 'UPI',
+          description: 'Weekly commute',
+          date: formatDate(targetYear, targetMonth, day),
+        });
+      }
+    });
+
+    // Shopping - twice per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 3500,
+      category: 'Shopping',
+      paymentMethod: 'Card',
+      description: 'Clothing shopping',
+      date: formatDate(targetYear, targetMonth, Math.min(14, daysInMonth)),
+    });
+
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 2000,
+      category: 'Shopping',
+      paymentMethod: 'UPI',
+      description: 'Household items',
+      date: formatDate(targetYear, targetMonth, Math.min(25, daysInMonth)),
+    });
+
+    // Healthcare - once per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 500,
+      category: 'Healthcare',
+      paymentMethod: 'Card',
+      description: 'Pharmacy medicines',
+      date: formatDate(targetYear, targetMonth, Math.min(22, daysInMonth)),
+    });
+
+    // Personal care - once per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 800,
+      category: 'Personal Care',
+      paymentMethod: 'UPI',
+      description: 'Salon visit',
+      date: formatDate(targetYear, targetMonth, Math.min(16, daysInMonth)),
+    });
+
+    // Education - once per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 1500,
+      category: 'Education',
+      paymentMethod: 'Card',
+      description: 'Online course',
+      date: formatDate(targetYear, targetMonth, Math.min(19, daysInMonth)),
+    });
+
+    // Entertainment - once per month
+    payments.push({
+      id: `pay_${payments.length + 1}`,
+      amount: 600,
+      category: 'Entertainment',
+      paymentMethod: 'UPI',
+      description: 'Movie tickets',
+      date: formatDate(targetYear, targetMonth, Math.min(26, daysInMonth)),
     });
   }
 
   return payments.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 };
 
-export const mockPayments = generateMockPayments();
+// Use dynamically generated payments based on current date
+export const mockPayments: Payment[] = generateMockPayments();
 
 // Analytics helpers
 export const getMonthlySpending = (payments: Payment[]) => {
@@ -148,6 +286,7 @@ export const getDailySpending = (payments: Payment[]) => {
   const last30Days: Record<string, number> = {};
   const now = new Date();
   
+  // Create entries for each of the last 30 days
   for (let i = 29; i >= 0; i--) {
     const date = new Date(now);
     date.setDate(date.getDate() - i);
@@ -155,6 +294,7 @@ export const getDailySpending = (payments: Payment[]) => {
     last30Days[dateStr] = 0;
   }
 
+  // Sum up payments for each date
   payments.forEach((payment) => {
     if (last30Days.hasOwnProperty(payment.date)) {
       last30Days[payment.date] += payment.amount;
@@ -191,3 +331,4 @@ export const getAverageSpending = (payments: Payment[]) => {
   if (payments.length === 0) return 0;
   return getTotalSpending(payments) / payments.length;
 };
+
